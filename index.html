@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>気象庁API 天気予報アプリ</title>
+</head>
+<body>
+  <h1>天気予報アプリ（気象庁API）</h1>
+
+  <p>地域を選択してください：</p>
+  <select id="areaSelect">
+    <option value="">-- 地域を選択 --</option>
+  </select>
+
+  <div id="weather"></div>
+
+  <script>
+    const areaSelect = document.getElementById("areaSelect");
+    const weatherDiv = document.getElementById("weather");
+
+    // 地域リスト取得
+    fetch("https://www.jma.go.jp/bosai/common/const/area.json")
+      .then(response => response.json())
+      .then(data => {
+        const offices = data.offices;
+
+        for (const code in offices) {
+          const option = document.createElement("option");
+          option.value = code;
+          option.textContent = offices[code].name;
+          areaSelect.appendChild(option);
+        }
+      });
+
+    // 地域選択時の天気取得
+    areaSelect.addEventListener("change", () => {
+      const areaCode = areaSelect.value;
+      if (!areaCode) return;
+
+      const url = `https://www.jma.go.jp/bosai/forecast/data/forecast/${areaCode}.json`;
+
+      fetch(url)
+        .then(response => response.json())
+        .then(data => {
+          const forecast = data[0].timeSeries[0];
+          const date = forecast.timeDefines[0];
+          const weather = forecast.areas[0].weathers[0];
+
+          weatherDiv.innerHTML = `
+            <h2>天気予報</h2>
+            <p>日付：${date}</p>
+            <p>天気：${weather}</p>
+          `;
+        });
+    });
+  </script>
+</body>
+</html>
